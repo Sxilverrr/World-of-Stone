@@ -2537,6 +2537,96 @@ TERRACOTTA_SPELEOTHEMS = [
 ]
 
 
+CONFIG_LANG = {
+    "worldgen": "Worldgen",
+    "stoneReplacementEnabled": ("Stone Replacement", "Master toggle for stone replacement."),
+    "worldgenSystem": ("Worldgen System", "NOISE = 3D noise field. BLOB = vanilla-style ore-vein blobs. CHUNK = patch regions."),
+    "shared": "General",
+    "replaceStoneAboveGround": ("Replace Stone Above Ground", "Replace stone above sea level."),
+    "replaceSand": ("Replace Sand", "Replace vanilla sand with variants."),
+    "replaceSandstone": ("Replace Sandstone", "Replace vanilla sandstone with variants."),
+    "replaceGravel": ("Replace Gravel", "Replace vanilla gravel with variants."),
+    "replaceClay": ("Replace Clay", "Replace vanilla clay with variants."),
+    "replaceRedSandAndSandstone": ("Replace Red Sand and Sandstone", "Replace red sand and red sandstone with variants."),
+    "replaceVanillaOres": ("Replace Vanilla Ores", "Convert vanilla ores into variant ores."),
+    "variantChance": ("Variant Chance", "Chance of variant generation per placement, in percent."),
+    "strataBottomRatio": ("Bottom Stratum Ratio", "Y ratio below which the bottom (igneous) stratum generates."),
+    "strataMiddleRatio": ("Middle Stratum Ratio", "Y ratio below which the middle (metamorphic) stratum generates."),
+    "ignoreStrataHeightRestrictions": ("Ignore Strata Heights", "When enabled, all 24 variants generate at every Y level above deepslate."),
+    "allowStrataInDeepslate": ("Strata in Deepslate", "Allow strata to generate in deepslate layers."),
+    "allowVanillaOresInNether": ("Ores in the Nether", "Allow ore generation in The Nether."),
+    "allowVanillaOresInEnd": ("Ores in the End", "Allow ore generation in The End."),
+    "allowObsidianOreVariants": ("Obsidian Ore Variants", "Allow obsidian ore variants to generate where possible."),
+    "netherOreAttemptsMultiplier": ("Nether Ore Attempts", "Nether ore attempts multiplier."),
+    "endOreAttemptsMultiplier": ("End Ore Attempts", "End ore attempts multiplier."),
+    "allowOvergrownStrata": ("Overgrown Strata", "Allow overgrown strata to generate."),
+    "allowSnowedStrata": ("Snowed Strata", "Allow snowed strata to generate."),
+    "allowOvergrownVanillaVariants": ("Overgrown Vanilla Stones", "Allow overgrown vanilla stone variant generation."),
+    "allowSnowedVanillaVariants": ("Snowed Vanilla Stones", "Allow snowed vanilla stone variant generation."),
+    "chunk": "Chunk System",
+    "patchSize": ("Patch Size", "Patch size in chunks."),
+    "enableStructureVariantGeneration": ("Structure Variants", "Replace structure blocks with variant equivalents."),
+    "xzDither": ("Horizontal Dither", "Maximum horizontal dither at patch boundaries."),
+    "yDither": ("Vertical Dither", "Maximum vertical dither at stratum boundaries."),
+    "blob": "Blob System",
+    "blobsPerChunk": ("Blobs per Chunk", "Number of variant blobs spawned per chunk."),
+    "blobSize": ("Blob Size", "Blob diameter in blocks. Higher values increase chunk-gen time."),
+    "noise": "Noise System",
+    "noiseScale": ("Noise Scale", "Noise feature size in blocks."),
+    "noiseType": ("Noise Type", "Noise function type."),
+    "octaves": ("Octaves", "Detail octaves. Higher = slower."),
+    "variants": "Stone Variants",
+    "igneous": "Igneous",
+    "metamorphic": "Metamorphic",
+    "sedimentary": "Sedimentary",
+    "variant.enabled": ("Enabled", "Whether this variant generates."),
+    "variant.weight": ("Weight", "Relative spawn weight."),
+    "speleothems": "Speleothems",
+    "enabled": ("Enabled", "Master toggle for speleothems."),
+    "speleothemsGenerate": ("Natural Generation", "Allow speleothems to generate naturally."),
+    "rarity": ("Rarity", "Speleothem spawn rarity. Higher numbers are more rare."),
+    "attemptsPerChunk": ("Attempts per Chunk", "Speleothem density. Default 24 = 768 attempts per chunk."),
+    "waterloggable": ("Waterloggable", "Allow speleothems to be waterlogged."),
+    "generateInWater": ("Generate in Water", "Allow speleothems to spawn in water during worldgen. Forces Waterloggable on."),
+    "generateInLava": ("Generate in Lava", "Allow speleothems to spawn in lava during worldgen."),
+    "breakByWater": ("Break in Water", "Speleothems break when water touches them (ignored if Waterloggable is on)."),
+    "breakByLava": ("Break in Lava", "Speleothems break when lava touches them."),
+    "dropWithoutSilkTouch": ("Drop Without Silk Touch", "Speleothems drop themselves even when broken without silk touch."),
+    "dripstoneDamage": ("Dripstone Damage", "Speleothems damage entities like dripstone."),
+    "canFall": ("Can Fall", "Speleothems fall when their support is removed."),
+    "dropOnFall": ("Drop on Fall", "A falling speleothem drops its item when it lands."),
+    "allowSkyView": ("Under Open Sky", "Allow speleothems to generate at positions that can see the sky."),
+    "allowSkyViewEnd": ("Under Open Sky in the End", "Allow speleothems to generate at positions with sky view in The End."),
+    "allowAboveGround": ("Above Ground", "Allow speleothems to generate above sea level."),
+    "allowPointingUpAboveGround": ("Stalagmites Above Ground", "Allow stalagmites (pointing up) above sea level."),
+    "sandstone": "Sandstone Speleothems",
+    "sandstone.enabled": ("Enabled", "Enable sandstone speleothem generation."),
+    "minecraft": "Vanilla Speleothems",
+    "modded": "Modded Speleothems",
+    "iceSpeleothemEnabled": ("Ice Speleothems", "Enable generation of Ice, Packed Ice, and Blue Ice speleothems."),
+    "creativeSpeleothemsEnabled": ("Decorative Speleothems", "Enable decorative creative speleothems."),
+    "terracottaEnabled": ("Terracotta Speleothems", "Enable terracotta speleothem generation."),
+    "terracotta": "Terracotta Speleothems",
+    "fossils": "Fossils",
+    "fossilsEnabled": ("Enabled", "Enable fossils."),
+    "dropChance": ("Drop Chance", "Chance of a fossil dropping when a listed block is broken without silk touch."),
+    "extraBlocks": ("Extra Blocks", "Block IDs that have a chance to drop fossils when broken."),
+    "mimicSpeleothems": "Mimic Speleothems",
+    "mimicBlocks": ("Mimic Blocks", "Block IDs to show as mimic speleothem presets. Each entry adds a creative tab item that places a mimic speleothem of that block."),
+    "worldgenBlocks": ("Worldgen Blocks", "Mimic blocks that generate naturally as speleothems on their host block. Each must also be in Mimic Blocks."),
+    "villager": "Villagers",
+    "masonTradesEnabled": ("Mason Trades", "Add World of Stone variants to Mason villager trades."),
+    "allowPillarVariantTrades": ("Pillar Trades", "Allow pillar variant trades."),
+    "gameplay": "Gameplay",
+    "stoneDropsCobblestone": ("Stone Drops Cobblestone", "Strata stones drop cobblestone unless mined with silk touch."),
+    "ligniteDropsLigniteCobblestone": ("Lignite Drops Cobblestone", "Lignite drops lignite cobblestone instead of lignite coal."),
+    "enableInfestedBlocks": ("Infested Blocks", "Enable infested block variants."),
+    "enableStrataGlass": ("Strata Glass", "Strata sand smelts into its own tinted glass instead of regular glass."),
+    "client": "Client",
+    "textureStyle": ("Texture Style", "Stone texture style: MODERN or the original LEGACY textures. Only affects your client, press F3+T after changing it in game."),
+    "vanillaStoneOres": "Vanilla Stone Ores",
+}
+
 def write_overgrown_set(variant):
     snowed_overlay = os.path.join(SRC_OVERLAY_DIR, "overgrown_stone_snowed_side_overlay.png")
     snowed_side = f"snowed_{variant}_side"
@@ -2974,6 +3064,11 @@ def main():
     write_simple_item("lignite_coal", "lignite_coal")
 
     LANG["itemGroup.worldofstone"] = "World of Stone"
+    for name, text in CONFIG_LANG.items():
+        label, tooltip = text if isinstance(text, tuple) else (text, None)
+        LANG[f"worldofstone.configuration.{name}"] = label
+        if tooltip:
+            LANG[f"worldofstone.configuration.{name}.tooltip"] = tooltip
     write_json(os.path.join(DST_ASSETS, "lang", "en_us.json"), LANG)
 
     write_json(os.path.join(DST_MC_TAGS, "mineable", "pickaxe.json"), {

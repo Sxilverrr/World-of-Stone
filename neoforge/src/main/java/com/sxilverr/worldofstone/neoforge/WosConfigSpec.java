@@ -36,6 +36,7 @@ public final class WosConfigSpec {
     private static final class Adapter implements WosConfigBuilder {
 
         private final ModConfigSpec.Builder builder;
+        private String translation;
 
         private Adapter(ModConfigSpec.Builder builder) {
             this.builder = builder;
@@ -48,8 +49,20 @@ public final class WosConfigSpec {
         }
 
         @Override
+        public WosConfigBuilder translation(String key) {
+            translation = key;
+            return this;
+        }
+
+        private ModConfigSpec.Builder keyed(String path) {
+            builder.translation(translation != null ? translation : WosConfigSchema.KEY + path);
+            translation = null;
+            return builder;
+        }
+
+        @Override
         public WosConfigBuilder push(String path) {
-            builder.push(path);
+            keyed(path).push(path);
             return this;
         }
 
@@ -61,27 +74,27 @@ public final class WosConfigSpec {
 
         @Override
         public Supplier<Boolean> define(String path, boolean defaultValue) {
-            return builder.define(path, defaultValue)::get;
+            return keyed(path).define(path, defaultValue)::get;
         }
 
         @Override
         public Supplier<Integer> defineInRange(String path, int defaultValue, int min, int max) {
-            return builder.defineInRange(path, defaultValue, min, max)::get;
+            return keyed(path).defineInRange(path, defaultValue, min, max)::get;
         }
 
         @Override
         public Supplier<Double> defineInRange(String path, double defaultValue, double min, double max) {
-            return builder.defineInRange(path, defaultValue, min, max)::get;
+            return keyed(path).defineInRange(path, defaultValue, min, max)::get;
         }
 
         @Override
         public <V extends Enum<V>> Supplier<V> defineEnum(String path, V defaultValue) {
-            return builder.defineEnum(path, defaultValue)::get;
+            return keyed(path).defineEnum(path, defaultValue)::get;
         }
 
         @Override
         public Supplier<List<? extends String>> defineListAllowEmpty(String path, List<? extends String> defaultValue, Predicate<Object> elementValidator) {
-            ModConfigSpec.ConfigValue<List<? extends String>> value = builder.defineListAllowEmpty(path, () -> defaultValue, () -> "", elementValidator);
+            ModConfigSpec.ConfigValue<List<? extends String>> value = keyed(path).defineListAllowEmpty(path, () -> defaultValue, () -> "", elementValidator);
             return value::get;
         }
     }

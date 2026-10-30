@@ -8,6 +8,8 @@ public interface WosConfigBuilder {
 
     WosConfigBuilder comment(String comment);
 
+    WosConfigBuilder translation(String key);
+
     WosConfigBuilder push(String path);
 
     WosConfigBuilder pop();

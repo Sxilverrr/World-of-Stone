@@ -1,5 +1,6 @@
 package com.sxilverr.worldofstone.config;
 
+import com.sxilverr.worldofstone.api.ModInfo;
 import com.sxilverr.worldofstone.api.enums.ModdedSpeleothemVariant;
 import com.sxilverr.worldofstone.api.enums.NoiseType;
 import com.sxilverr.worldofstone.api.enums.StrataVariant;
@@ -17,9 +18,12 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.function.Consumer;
+import java.util.function.Function;
 import java.util.function.Supplier;
 
 public final class WosConfigSchema {
+
+    public static final String KEY = ModInfo.MODID + ".configuration.";
 
     private static final List<Runnable> BAKERS = new ArrayList<>();
 
@@ -74,9 +78,9 @@ public final class WosConfigSchema {
         for (StrataVariant.Family family : StrataVariant.Family.values()) {
             b.push(family.toString());
             for (StrataVariant variant : family.variants()) {
-                b.push(variant.toString());
-                bind(b.comment("Whether this variant generates").define("enabled", true), v -> WosConfig.VARIANT_ENABLED.put(variant, v));
-                bind(b.comment("Relative spawn weight").defineInRange("weight", 10, 0, 1000), v -> WosConfig.VARIANT_WEIGHT.put(variant, v));
+                b.translation("block.worldofstone." + variant).push(variant.toString());
+                bind(b.comment("Whether this variant generates").translation(KEY + "variant.enabled").define("enabled", true), v -> WosConfig.VARIANT_ENABLED.put(variant, v));
+                bind(b.comment("Relative spawn weight").translation(KEY + "variant.weight").defineInRange("weight", 10, 0, 1000), v -> WosConfig.VARIANT_WEIGHT.put(variant, v));
                 b.pop();
             }
             b.pop();
@@ -105,15 +109,15 @@ public final class WosConfigSchema {
         bind(b.comment("Allow speleothems to generate at positions with sky view in The End.").define("allowSkyViewEnd", false), v -> WosConfig.speleothemsAllowSkyViewEnd = v);
         bind(b.comment("Allow speleothems to generate above sea level.").define("allowAboveGround", true), v -> WosConfig.speleothemsAllowAboveGround = v);
         bind(b.comment("Allow stalagmites (pointing up) above sea level.").define("allowPointingUpAboveGround", false), v -> WosConfig.speleothemsAllowPointingUpAboveGround = v);
-        familyFlags(b, WosConfig.STRATA_SPELEOTHEM);
+        familyFlags(b, "_speleothem", WosConfig.STRATA_SPELEOTHEM);
 
         b.push("sandstone");
-        bind(b.comment("Enable sandstone speleothem generation.").define("enabled", true), v -> WosConfig.sandstoneSpeleothemsEnabled = v);
-        familyFlags(b, WosConfig.SANDSTONE_SPELEOTHEM);
+        bind(b.comment("Enable sandstone speleothem generation.").translation(KEY + "sandstone.enabled").define("enabled", true), v -> WosConfig.sandstoneSpeleothemsEnabled = v);
+        familyFlags(b, "_sandstone_speleothem", WosConfig.SANDSTONE_SPELEOTHEM);
         b.pop();
 
         b.push("minecraft");
-        flags(b, List.of(VanillaSpeleothemVariant.values()), WosConfig.VANILLA_SPELEOTHEM);
+        flags(b, List.of(VanillaSpeleothemVariant.values()), WosConfigSchema::speleothemName, WosConfig.VANILLA_SPELEOTHEM);
         b.pop();
 
         b.push("modded");
@@ -122,9 +126,9 @@ public final class WosConfigSchema {
             if (!Platform.isModLoaded(variant.modId)) continue;
             if (!variant.modId.equals(mod)) {
                 if (mod != null) b.pop();
-                b.push(mod = variant.modId);
+                b.translation(Platform.getMod(variant.modId).getName()).push(mod = variant.modId);
             }
-            flags(b, List.of(variant), WosConfig.MODDED_SPELEOTHEM);
+            flags(b, List.of(variant), WosConfigSchema::speleothemName, WosConfig.MODDED_SPELEOTHEM);
         }
         if (mod != null) b.pop();
         b.pop();
@@ -133,7 +137,7 @@ public final class WosConfigSchema {
         bind(b.comment("Enable decorative creative speleothems.").define("creativeSpeleothemsEnabled", true), v -> WosConfig.creativeSpeleothemsEnabled = v);
         bind(b.comment("Toggle for terracotta speleothem generation.").define("terracottaEnabled", false), v -> WosConfig.terracottaSpeleothemsEnabled = v);
         b.push("terracotta");
-        flags(b, Arrays.stream(TerracottaSpeleothemVariant.values()).filter(v -> v.naturalGeneration).toList(), WosConfig.TERRACOTTA_SPELEOTHEM);
+        flags(b, Arrays.stream(TerracottaSpeleothemVariant.values()).filter(v -> v.naturalGeneration).toList(), WosConfigSchema::speleothemName, WosConfig.TERRACOTTA_SPELEOTHEM);
         b.pop();
         b.pop();
 
@@ -165,7 +169,7 @@ public final class WosConfigSchema {
         b.pop();
 
         b.push("vanillaStoneOres");
-        flags(b, List.of(VanillaOreHost.VALUES), WosConfig.VANILLA_ORE_HOST_ENABLED);
+        flags(b, List.of(VanillaOreHost.VALUES), host -> "block.minecraft." + host, WosConfig.VANILLA_ORE_HOST_ENABLED);
         b.pop();
     }
 
@@ -183,18 +187,22 @@ public final class WosConfigSchema {
         BAKERS.add(() -> target.accept(value.get()));
     }
 
-    private static <K> void flags(WosConfigBuilder b, List<K> keys, Map<K, Boolean> target) {
+    private static <K> void flags(WosConfigBuilder b, List<K> keys, Function<K, String> label, Map<K, Boolean> target) {
         for (K key : keys) {
-            bind(b.define(key.toString(), true), v -> target.put(key, v));
+            bind(b.translation(label.apply(key)).define(key.toString(), true), v -> target.put(key, v));
         }
     }
 
-    private static void familyFlags(WosConfigBuilder b, Map<StrataVariant, Boolean> target) {
+    private static void familyFlags(WosConfigBuilder b, String suffix, Map<StrataVariant, Boolean> target) {
         for (StrataVariant.Family family : StrataVariant.Family.values()) {
             b.push(family.toString());
-            flags(b, family.variants(), target);
+            flags(b, family.variants(), variant -> "block.worldofstone." + variant + suffix, target);
             b.pop();
         }
+    }
+
+    private static String speleothemName(Object variant) {
+        return "block.worldofstone." + variant + "_speleothem";
     }
 
     private WosConfigSchema() {
