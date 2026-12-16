@@ -1,0 +1,16 @@
+name: auto-assign
+on:
+  issues:
+    types: [opened]
+
+permissions:
+  issues: write
+
+jobs:
+  assign:
+    runs-on: ubuntu-latest
+    steps:
+      - name: assign issue
+        run: gh issue edit ${{ github.event.issue.number }} --repo ${{ github.repository }} --add-assignee Sxilverrr
+        env:
+          GH_TOKEN: ${{ github.token }}
