@@ -65,7 +65,7 @@ public class NoiseReplacerFeature extends Feature<NoneFeatureConfiguration> {
                     BlockState state = chunk.getBlockState(pos);
                     StrataBlock kind = StrataWorldgen.kind(state);
                     OreVariant ore = kind == null && WosConfig.replaceVanillaOres ? StrataWorldgen.VANILLA_ORES.get(state.getBlock()) : null;
-                    if (kind == null && ore == null) continue;
+                    if (kind == null && ore == null && !BlockReplacements.has(state)) continue;
 
                     if (variantChance < 100 && sample(noiseType, octaves, wx, y, wz, scale, seed ^ GATE_SALT) * 100.0 >= variantChance) continue;
 
@@ -84,6 +84,13 @@ public class NoiseReplacerFeature extends Feature<NoneFeatureConfiguration> {
                     double n = sample(noiseType, octaves, wx, y, wz, scale, seed ^ ((index + 1) * 0x1111L));
                     StrataVariant variant = StrataWorldgen.pick(StrataWorldgen.pool(index), Mth.clamp((int) Math.floor(n * total), 0, total - 1));
                     if (variant == null) continue;
+
+                    BlockState custom = BlockReplacements.replace(state, variant, pos);
+                    if (custom != null) {
+                        chunk.setBlockState(pos, custom, false);
+                        continue;
+                    }
+                    if (kind == null && ore == null) continue;
 
                     Block target = ore != null ? WosBlocks.ore(variant.toString(), ore) : StrataWorldgen.block(level, pos, kind, variant);
                     if (target != null) {

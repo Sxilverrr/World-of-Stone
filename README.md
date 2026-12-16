@@ -73,6 +73,44 @@ Basically everything is configurable.
 - Fossil drop chance and custom drop block list.
 - Mimic speleothem block list.
 
+## Block Replacements
+
+Datapacks can swap any block for another inside chosen stone regions. Files go in `data/<namespace>/worldofstone/replacements/`:
+
+```json
+{
+  "region": "worldofstone:greywacke",
+  "replacements": {
+    "quark:cobblestone_bricks": "kubejs:greywacke_cobblestone_bricks",
+    "quark:cobblestone_brick_stairs": "kubejs:greywacke_cobblestone_brick_stairs"
+  }
+}
+```
+
+- `region` is a strata variant (`worldofstone:greywacke`), a family (`worldofstone:sedimentary`), `*` for all 24, or a list of these.
+- `{region}` in a target id becomes the region's name.
+- A source starting with `#` is a block tag.
+- A target can be a list. Each entry is a block id or `{"block": ..., "weight": ...}`, and one is picked at random per block.
+
+```json
+{
+  "region": "*",
+  "replacements": {
+    "minecraft:cobblestone": "worldofstone:{region}_cobblestone",
+    "#minecraft:stone_bricks": [
+      {"block": "worldofstone:{region}_bricks", "weight": 6},
+      {"block": "worldofstone:cracked_{region}_bricks", "weight": 3},
+      "worldofstone:mossy_{region}_bricks"
+    ]
+  }
+}
+```
+
+- An exact block entry wins over a tag entry for the same block.
+- Block states carry over when the new block has them, so stairs keep their facing and slabs stay top or bottom.
+- Entries take priority over World of Stone's own replacements. In regions without an entry, a listed block is handled as usual.
+- Blocks only change where the worldgen system places strata, so anything above sea level needs `replaceStoneAboveGround`.
+
 ## Speleothem Compatibility
 
 - Quark

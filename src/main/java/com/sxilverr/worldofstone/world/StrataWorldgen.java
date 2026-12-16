@@ -13,6 +13,7 @@ import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.state.properties.Property;
 import net.minecraft.world.level.chunk.ChunkAccess;
 import net.minecraft.world.level.levelgen.Heightmap;
 
@@ -116,6 +117,17 @@ final class StrataWorldgen {
             if (counts[host.ordinal()] > (best == null ? 0 : counts[best.ordinal()])) best = host;
         }
         return best != null && WosConfig.isVanillaOreHostEnabled(best) ? WosBlocks.ore(best.toString(), ore) : null;
+    }
+
+    @SuppressWarnings({"unchecked", "rawtypes"})
+    static BlockState copyProperties(BlockState target, BlockState source) {
+        BlockState result = target;
+        for (Property<?> prop : source.getProperties()) {
+            if (target.hasProperty(prop)) {
+                result = result.setValue((Property) prop, source.getValue(prop));
+            }
+        }
+        return result;
     }
 
     static int hash(int x, int y, int z, long salt) {

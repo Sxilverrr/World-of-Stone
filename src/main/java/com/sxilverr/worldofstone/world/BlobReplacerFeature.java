@@ -79,6 +79,11 @@ public class BlobReplacerFeature extends Feature<NoneFeatureConfiguration> {
                     if (py < level.getMinBuildHeight() || py >= level.getMaxBuildHeight()) continue;
                     pos.set(px, py, pz);
                     BlockState state = level.getBlockState(pos);
+                    BlockState custom = BlockReplacements.replace(state, variant, pos);
+                    if (custom != null) {
+                        level.setBlock(pos, custom, 2);
+                        continue;
+                    }
                     StrataBlock kind = StrataWorldgen.kind(state);
                     Block target = null;
                     if (kind != null) {

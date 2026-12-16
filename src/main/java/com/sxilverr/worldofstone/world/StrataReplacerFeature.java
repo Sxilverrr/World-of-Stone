@@ -13,7 +13,6 @@ import net.minecraft.world.level.WorldGenLevel;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
-import net.minecraft.world.level.block.state.properties.Property;
 import net.minecraft.world.level.chunk.ChunkAccess;
 import net.minecraft.world.level.levelgen.feature.Feature;
 import net.minecraft.world.level.levelgen.feature.FeaturePlaceContext;
@@ -138,7 +137,7 @@ public class StrataReplacerFeature extends Feature<NoneFeatureConfiguration> {
                         if (structure == null && WosConfig.replaceRedSandAndSandstone) structure = RED_SANDSTONE_STRUCTURE.get(block);
                     }
                     OreVariant ore = kind == null && structure == null && WosConfig.replaceVanillaOres ? StrataWorldgen.VANILLA_ORES.get(block) : null;
-                    if (kind == null && structure == null && ore == null) continue;
+                    if (kind == null && structure == null && ore == null && !BlockReplacements.has(state)) continue;
 
                     if (ore != null) {
                         Block hostOre = StrataWorldgen.hostOre(chunk, wx, y, wz, ore);
@@ -156,28 +155,24 @@ public class StrataReplacerFeature extends Feature<NoneFeatureConfiguration> {
                     StrataVariant variant = patch[StrataWorldgen.poolIndex(ratio, bottomRatio, middleRatio)];
                     if (variant == null) continue;
 
+                    BlockState custom = BlockReplacements.replace(state, variant, pos);
+                    if (custom != null) {
+                        chunk.setBlockState(pos, custom, false);
+                        continue;
+                    }
+                    if (kind == null && structure == null && ore == null) continue;
+
                     Block target;
                     if (structure != null) target = structure.get(variant);
                     else if (ore != null) target = WosBlocks.ore(variant.toString(), ore);
                     else target = StrataWorldgen.block(level, pos, kind, variant);
                     if (target != null) {
-                        BlockState newState = structure != null ? copyMatchingProperties(target.defaultBlockState(), state) : target.defaultBlockState();
+                        BlockState newState = structure != null ? StrataWorldgen.copyProperties(target.defaultBlockState(), state) : target.defaultBlockState();
                         chunk.setBlockState(pos, newState, false);
                     }
                 }
             }
         }
         return true;
-    }
-
-    @SuppressWarnings({"unchecked", "rawtypes"})
-    private static BlockState copyMatchingProperties(BlockState target, BlockState source) {
-        BlockState result = target;
-        for (Property<?> prop : source.getProperties()) {
-            if (target.hasProperty(prop)) {
-                result = result.setValue((Property) prop, source.getValue(prop));
-            }
-        }
-        return result;
     }
 }
