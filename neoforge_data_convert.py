@@ -1,21 +1,4 @@
 #!/usr/bin/env python3
-"""Convert World of Stone forge/1.20.1 data -> neoforge/1.21.1 data.
-
-Applies the 1.21 datapack changes verified against vanilla 1.21.1 data:
-  - directory renames: recipes->recipe, loot_tables->loot_table,
-    tags/blocks->tags/block, tags/items->tags/item
-  - recipes: result "item"->"id"; string result -> {"id": ...} (stonecutting
-    moves top-level count into the result object); forge:mod_loaded condition
-    -> neoforge:conditions + neoforge:mod_loaded. Ingredients unchanged.
-  - loot: match_tool enchantment predicate wraps into
-    predicate.predicates["minecraft:enchantments"] with key "enchantment"->
-    "enchantments". apply_bonus/table_bonus/etc unchanged. copy_nbt (the mimic
-    speleothem) -> copy_components of minecraft:block_entity_data.
-  - biome modifiers: forge:add_features -> neoforge:add_features, dir forge->neoforge
-  - data/forge tags -> data/c tags, content unchanged; cobblestone/gravel/sand
-    become plural, sandstone becomes sandstone/blocks, glass becomes glass_blocks
-    and glass/silica becomes glass_blocks/cheap
-"""
 import json, os, shutil
 from pathlib import Path
 

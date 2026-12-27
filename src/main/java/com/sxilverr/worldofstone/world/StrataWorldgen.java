@@ -92,7 +92,7 @@ final class StrataWorldgen {
     static boolean atSurface(WorldGenLevel level, BlockPos pos) {
         BlockState above = level.getBlockState(pos.above());
         if (above.is(Blocks.SNOW) || above.is(Blocks.SNOW_BLOCK)) return true;
-        return pos.getY() + 1 >= level.getHeight(Heightmap.Types.WORLD_SURFACE_WG, pos.getX(), pos.getZ());
+        return pos.getY() + 1 >= level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, pos.getX(), pos.getZ());
     }
 
     static Block surfaceVariant(WorldGenLevel level, BlockPos pos, Block snowed, Block overgrown) {

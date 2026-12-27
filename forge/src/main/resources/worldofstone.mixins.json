@@ -4,7 +4,7 @@
   "package": "com.sxilverr.worldofstone.mixin",
   "compatibilityLevel": "JAVA_17",
   "refmap": "worldofstone.refmap.json",
-  "mixins": ["InfestedBlockMixin", "RecipeManagerMixin"],
+  "mixins": ["ChunkStatusMixin", "InfestedBlockMixin", "RecipeManagerMixin"],
   "client": ["JERWorldGenWrapperMixin"],
   "injectors": {
     "defaultRequire": 1

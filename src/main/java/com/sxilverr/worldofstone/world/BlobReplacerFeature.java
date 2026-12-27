@@ -13,6 +13,7 @@ import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.WorldGenLevel;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.chunk.ChunkAccess;
 import net.minecraft.world.level.levelgen.feature.Feature;
 import net.minecraft.world.level.levelgen.feature.FeaturePlaceContext;
 import net.minecraft.world.level.levelgen.feature.configurations.NoneFeatureConfiguration;
@@ -30,8 +31,9 @@ public class BlobReplacerFeature extends Feature<NoneFeatureConfiguration> {
         if (!WosConfig.stoneReplacementEnabled || WosConfig.worldgenSystem != WorldgenSystem.BLOB) return false;
 
         WorldGenLevel level = ctx.level();
-        RandomSource rand = ctx.random();
-        ChunkPos cpos = level.getChunk(ctx.origin()).getPos();
+        ChunkAccess chunk = level.getChunk(ctx.origin());
+        ChunkPos cpos = chunk.getPos();
+        RandomSource rand = RandomSource.create(StrataWorldgen.hash(cpos.x, cpos.z, 0, level.getSeed()));
         int minY = level.getMinBuildHeight();
         int seaLevel = level.getSeaLevel();
         if (seaLevel - minY <= 0) return false;
@@ -54,12 +56,13 @@ public class BlobReplacerFeature extends Feature<NoneFeatureConfiguration> {
             if (total <= 0) continue;
             StrataVariant variant = StrataWorldgen.pick(pool, rand.nextInt(total));
             if (variant == null) continue;
-            placeBlob(level, cpos, new BlockPos(x, y, z), blobSize, variant, rand);
+            placeBlob(level, chunk, new BlockPos(x, y, z), blobSize, variant, rand);
         }
         return true;
     }
 
-    private static void placeBlob(WorldGenLevel level, ChunkPos cpos, BlockPos center, int size, StrataVariant variant, RandomSource rand) {
+    private static void placeBlob(WorldGenLevel level, ChunkAccess chunk, BlockPos center, int size, StrataVariant variant, RandomSource rand) {
+        ChunkPos cpos = chunk.getPos();
         double radius = Math.max(1.0, size / 2.0);
         int r = (int) Math.ceil(radius);
         double rSq = radius * radius;
@@ -78,10 +81,10 @@ public class BlobReplacerFeature extends Feature<NoneFeatureConfiguration> {
                     if (px < cpos.getMinBlockX() || px > cpos.getMaxBlockX() || pz < cpos.getMinBlockZ() || pz > cpos.getMaxBlockZ()) continue;
                     if (py < level.getMinBuildHeight() || py >= level.getMaxBuildHeight()) continue;
                     pos.set(px, py, pz);
-                    BlockState state = level.getBlockState(pos);
+                    BlockState state = chunk.getBlockState(pos);
                     BlockState custom = BlockReplacements.replace(state, variant, pos);
                     if (custom != null) {
-                        level.setBlock(pos, custom, 2);
+                        chunk.setBlockState(pos, custom, false);
                         continue;
                     }
                     StrataBlock kind = StrataWorldgen.kind(state);
@@ -93,7 +96,7 @@ public class BlobReplacerFeature extends Feature<NoneFeatureConfiguration> {
                         if (ore != null) target = WosBlocks.ore(variant.toString(), ore);
                     }
                     if (target != null) {
-                        level.setBlock(pos, target.defaultBlockState(), 2);
+                        chunk.setBlockState(pos, target.defaultBlockState(), false);
                     }
                 }
             }
